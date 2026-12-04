@@ -1,0 +1,55 @@
+---
+title: "representation_of_non_male_characters_in_video_games"
+author: "Johana Mayerova, Nóra Miléna Modla"
+date: "2026-12-04"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+install.packages("pacman")
+pacman::p_load(readr,tidyverse,effectsize)
+```
+
+```{r loading_data}
+data <- read_csv2("games.grivg.csv")
+data$Percentage_non_male <- readr::parse_number(data$Percentage_non_male) / 100
+data_cleaned <- data %>%
+  mutate(period = case_when(`Release year` <= 2017 ~ "before",
+                            `Release year` >= 2020 ~ "after")) %>%
+  filter(!is.na(period)) 
+
+```
+
+## Checking assumptions
+
+### histogram, QQ-plot and shapiro-wilk test  
+```{r}
+ggplot(data_cleaned, aes(Percentage_non_male)) + geom_histogram(bins = 10) + facet_wrap(~period)
+```
+
+```{r}
+ggplot(data_cleaned, aes(sample = Percentage_non_male)) + stat_qq() + stat_qq_line() + facet_wrap(~period)
+```
+
+```{r}
+data_cleaned %>% group_by(period) %>%
+  summarise(shapiro_p = shapiro.test(Percentage_non_male)$p.value,
+            mean = mean(Percentage_non_male, na.rm = TRUE),
+            sd = sd(Percentage_non_male, na.rm = TRUE), n = n())
+ggplot(data_cleaned, aes(period, Percentage_non_male)) + geom_boxplot()
+```
+The after group is not normally distributed - after clusters right under 50
+
+## Welch's t-test
+```{r}
+data_cleaned$period <- factor(data_cleaned$period, levels = c("after", "before"))
+t.test(Percentage_non_male ~ period, data = data_cleaned, alternative = "greater")
+```
+
+## Robustness check
+```{r}
+wilcox.test(Percentage_non_male ~ period, data = data_cleaned)
+```
+
+
