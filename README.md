@@ -1,2 +1,2 @@
-# metoo_gaming_industry
-A project for cultural datascience at Aarhus University. Explores the general amount of relevant non-male characters in top rated and/or most sold games over the years 2013-2026.
+# The relevance of non-male characters in video games before and after #MeToo 
+A project for cultural data science at Aarhus University. Explores the overall number of relevant non-male characters in top-rated and/or best-selling games from the year 2013 to 2026.
